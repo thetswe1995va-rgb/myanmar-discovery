@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react'
 import './App.css'
 
@@ -93,7 +92,6 @@ function App() {
       const saved = JSON.parse(
         localStorage.getItem('myanmar-discovery-favorites')
       )
-
       return Array.isArray(saved) ? saved : []
     } catch {
       return []
@@ -102,14 +100,11 @@ function App() {
 
   const [activeTab, setActiveTab] = useState('home')
   const [searchQuery, setSearchQuery] = useState('')
-
-  // Share Link ကို တစ်ကြိမ်သာ ဖွင့်ရန်
   const openedSharedPlaceId = useRef('')
 
   const current = locations[level] || locations[0]
   const isSearching = searchQuery.trim().length > 0
 
-  // Favorites ကို Browser ထဲမှာ သိမ်းထားခြင်း
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -121,7 +116,6 @@ function App() {
     }
   }, [favorites])
 
-  // Database မှ နေရာများ ရယူခြင်း
   useEffect(() => {
     let cancelled = false
 
@@ -148,42 +142,31 @@ function App() {
         }
 
         if (!cancelled) {
-          setPlaces(
-            Array.isArray(data.places) ? data.places : []
-          )
+          setPlaces(Array.isArray(data.places) ? data.places : [])
         }
       } catch (error) {
         console.error('Database error:', error)
-
         if (!cancelled) {
           setDatabaseError(
-            error.message ||
-              'အချက်အလက် ရယူရာတွင် ပြဿနာရှိနေပါသည်။'
+            error.message || 'အချက်အလက် ရယူရာတွင် ပြဿနာရှိနေပါသည်။'
           )
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false)
-        }
+        if (!cancelled) setLoading(false)
       }
     }
 
     loadPlaces()
-
     return () => {
       cancelled = true
     }
   }, [])
 
-  // Database အချက်အလက်များကို သန့်စင်ခြင်း
   const normalizedPlaces = places
-    .filter(
-      (place) => normalizeText(place.status) !== 'draft'
-    )
+    .filter((place) => normalizeText(place.status) !== 'draft')
     .map((place) => {
       const category = categories.find(
-        (item) =>
-          normalizeText(item.en) === normalizeText(place.category)
+        (item) => normalizeText(item.en) === normalizeText(place.category)
       )
 
       return {
@@ -191,8 +174,7 @@ function App() {
         name: place.name || 'အမည်မရှိသေးပါ',
         english: place.english || '',
         description:
-          place.description ||
-          'အသေးစိတ်အချက်အလက် မရှိသေးပါ။',
+          place.description || 'အသေးစိတ်အချက်အလက် မရှိသေးပါ။',
         icon: place.icon || category?.icon || '📍',
         location: place.location || 'ပြင်ဦးလွင်မြို့',
         photo: place.photo || '',
@@ -204,7 +186,6 @@ function App() {
       }
     })
 
-  // Share Link မှ ဝင်လာလျှင် သက်ဆိုင်ရာနေရာကို တိုက်ရိုက်ဖွင့်ခြင်း
   useEffect(() => {
     const sharedPlaceId = new URLSearchParams(
       window.location.search
@@ -236,50 +217,33 @@ function App() {
     }
   }, [loading, normalizedPlaces])
 
-  // နေရာအလိုက် မြို့အမည် ရယူခြင်း
   function getPlaceCity(place) {
     const location = normalizeText(place.location)
-
     const matchedCity = cities.find((city) =>
       city.aliases.some((alias) =>
         location.includes(normalizeText(alias))
       )
     )
 
-    return (
-      matchedCity?.name ||
-      place.location ||
-      'တည်နေရာ မသိရသေးပါ'
-    )
+    return matchedCity?.name || place.location || 'တည်နေရာ မသိရသေးပါ'
   }
 
-  // Category အမည် ရယူခြင်း
   function getPlaceCategory(place) {
     const matchedCategory = categories.find(
-      (item) =>
-        normalizeText(item.en) === normalizeText(place.category)
+      (item) => normalizeText(item.en) === normalizeText(place.category)
     )
 
-    return (
-      matchedCategory?.name ||
-      place.category ||
-      'အမျိုးအစား မသိရသေးပါ'
-    )
+    return matchedCategory?.name || place.category || 'အမျိုးအစား မသိရသေးပါ'
   }
 
-  // တစ်နိုင်ငံလုံးရှိ Published နေရာများကို Search လုပ်ခြင်း
   const searchResults = normalizedPlaces.filter((place) => {
     const query = normalizeText(searchQuery)
-
     if (!query) return false
 
     const category = categories.find(
-      (item) =>
-        normalizeText(item.en) === normalizeText(place.category)
+      (item) => normalizeText(item.en) === normalizeText(place.category)
     )
-
     const locationText = normalizeText(place.location)
-
     const matchedCity = cities.find((city) =>
       city.aliases.some((alias) =>
         locationText.includes(normalizeText(alias))
@@ -303,23 +267,16 @@ function App() {
       .map(normalizeText)
       .join(' ')
 
-    const searchWords = query.split(/\s+/).filter(Boolean)
-
-    return searchWords.every((word) =>
+    return query.split(/\s+/).filter(Boolean).every((word) =>
       searchableText.includes(word)
     )
   })
 
-  // မြို့နှင့် Category အလိုက် နေရာများ စစ်ထုတ်ခြင်း
   const categoryPlaces =
     selectedCategory && selectedCity
       ? normalizedPlaces.filter((place) => {
           const location = normalizeText(place.location)
-
-          const cityAliases = selectedCity.aliases.map(
-            normalizeText
-          )
-
+          const cityAliases = selectedCity.aliases.map(normalizeText)
           const matchesCity = cityAliases.some((alias) =>
             location.includes(alias)
           )
@@ -332,7 +289,6 @@ function App() {
         })
       : []
 
-  // Home သို့ ပြန်သွားခြင်း
   function goHome() {
     setLevel(0)
     setShowCities(false)
@@ -344,36 +300,33 @@ function App() {
     setActiveTab('home')
   }
 
-  // နောက်သို့ ပြန်သွားခြင်း
   function goBack() {
+    if (activeTab === 'favorites') {
+      goHome()
+      return
+    }
+
     if (selectedPhoto) {
       setSelectedPhoto(null)
       return
     }
-
     if (selectedPlace) {
       setSelectedPlace(null)
       return
     }
-
     if (selectedCategory) {
       setSelectedCategory(null)
       return
     }
-
     if (selectedCity) {
       setSelectedCity(null)
       return
     }
-
     if (showCities) {
       setShowCities(false)
       return
     }
-
-    if (level > 0) {
-      setLevel(level - 1)
-    }
+    if (level > 0) setLevel(level - 1)
   }
 
   function openNextLocation() {
@@ -382,10 +335,7 @@ function App() {
       setShowCities(false)
       return
     }
-
-    if (level === 1) {
-      setShowCities(true)
-    }
+    if (level === 1) setShowCities(true)
   }
 
   function selectCity(city) {
@@ -403,27 +353,18 @@ function App() {
     setActiveTab('categories')
   }
 
-  // Favorite ထည့်ခြင်း / ဖယ်ရှားခြင်း
   function toggleFavorite(place) {
     setFavorites((previous) => {
-      const exists = previous.some((item) =>
-        isSamePlace(item, place)
-      )
-
+      const exists = previous.some((item) => isSamePlace(item, place))
       if (exists) {
-        return previous.filter(
-          (item) => !isSamePlace(item, place)
-        )
+        return previous.filter((item) => !isSamePlace(item, place))
       }
-
       return [...previous, place]
     })
   }
 
   function isFavorite(place) {
-    return favorites.some((item) =>
-      isSamePlace(item, place)
-    )
+    return favorites.some((item) => isSamePlace(item, place))
   }
 
   function showFavorites() {
@@ -435,7 +376,6 @@ function App() {
     setActiveTab('favorites')
   }
 
-  // နေရာအချက်အလက် မျှဝေခြင်း
   async function sharePlace(place) {
     const shareText = [
       `📍 ${place.name}`,
@@ -446,15 +386,12 @@ function App() {
       .filter(Boolean)
       .join('\n')
 
-    // သက်ဆိုင်ရာ Place ID ပါဝင်သော Share Link
     const shareUrl = new URL(PUBLIC_URL)
-
     if (place.id != null) {
       shareUrl.searchParams.set('place', String(place.id))
     }
 
     const shareLink = shareUrl.toString()
-
     const shareData = {
       title: `${place.name} - Myanmar Discovery`,
       text: shareText,
@@ -465,36 +402,24 @@ function App() {
       if (navigator.share) {
         await navigator.share(shareData)
       } else {
-        // Share မရပါက Copy လုပ်ခြင်း
+        const copyText = `${shareText}\n\nMyanmar Discovery\n${shareLink}`
         try {
           if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(
-              `${shareText}\n\nMyanmar Discovery\n${shareLink}`
-            )
+            await navigator.clipboard.writeText(copyText)
           } else {
             throw new Error('Clipboard unavailable')
           }
         } catch {
           const textarea = document.createElement('textarea')
-
-          textarea.value =
-            `${shareText}\n\nMyanmar Discovery\n${shareLink}`
-
+          textarea.value = copyText
           textarea.style.position = 'fixed'
           textarea.style.opacity = '0'
-
           document.body.appendChild(textarea)
           textarea.select()
-
           const copied = document.execCommand('copy')
-
           document.body.removeChild(textarea)
-
-          if (!copied) {
-            throw new Error('Copy failed')
-          }
+          if (!copied) throw new Error('Copy failed')
         }
-
         alert('နေရာအချက်အလက်နှင့် Share Link ကို Copy လုပ်ပြီးပါပြီ။')
       }
     } catch (error) {
@@ -512,7 +437,6 @@ function App() {
     }
   }
 
-  // Place Card စာရင်း
   function renderPlaceList(list) {
     if (loading) {
       return (
@@ -530,7 +454,6 @@ function App() {
           <span>⚠️</span>
           <h3>Database ချိတ်ဆက်မှု အမှား</h3>
           <p>{databaseError}</p>
-
           <button
             className="place-button"
             onClick={() => window.location.reload()}
@@ -545,7 +468,6 @@ function App() {
       return (
         <div className="empty-state">
           <span>{isSearching ? '🔎' : '📍'}</span>
-
           <h3>
             {isSearching
               ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသောနေရာ မတွေ့ပါ'
@@ -553,7 +475,6 @@ function App() {
                 ? 'သိမ်းထားသောနေရာ မရှိသေးပါ'
                 : 'စာရင်းမရှိသေးပါ'}
           </h3>
-
           <p>
             {isSearching
               ? 'အမည်၊ မြို့အမည် သို့မဟုတ် အမျိုးအစားကို ပြောင်းပြီး ထပ်ရှာကြည့်ပါ။'
@@ -574,19 +495,14 @@ function App() {
             role="button"
             tabIndex={0}
             onClick={() => setSelectedPlace(place)}
-            onKeyDown={(event) =>
-              handleCardKeyDown(event, place)
-            }
+            onKeyDown={(event) => handleCardKeyDown(event, place)}
             aria-label={`${place.name} အသေးစိတ်ကြည့်ရန်`}
           >
             <div
               className="place-cover"
               onClick={(event) => {
                 event.stopPropagation()
-
-                if (place.photo) {
-                  setSelectedPhoto(place.photo)
-                }
+                if (place.photo) setSelectedPhoto(place.photo)
               }}
             >
               {place.photo ? (
@@ -609,11 +525,8 @@ function App() {
               <div className="place-title-row">
                 <div>
                   <h3>{place.name}</h3>
-
                   {place.english && (
-                    <p className="place-english">
-                      {place.english}
-                    </p>
+                    <p className="place-english">{place.english}</p>
                   )}
                 </div>
 
@@ -645,7 +558,6 @@ function App() {
               </div>
 
               <p>{place.description}</p>
-
               <button
                 type="button"
                 className="place-button"
@@ -665,7 +577,6 @@ function App() {
 
   return (
     <main className="app">
-      {/* Header */}
       <header className="header">
         <div
           className="brand"
@@ -677,7 +588,6 @@ function App() {
           }}
         >
           <span className="brand-icon">✦</span>
-
           <div>
             <h1>Myanmar Discovery</h1>
             <p>Discover places. Explore more.</p>
@@ -693,53 +603,65 @@ function App() {
           >
             <span>♡</span>
             <small>Favorites</small>
-
-            {favorites.length > 0 && (
-              <i>{favorites.length}</i>
-            )}
+            {favorites.length > 0 && <i>{favorites.length}</i>}
           </button>
-
           <span className="language">မြန်မာ | EN</span>
         </div>
       </header>
 
-      {/* Welcome */}
+      {activeTab === 'favorites' && (
+        <div style={{ display: 'flex', justifyContent: 'flex-start', margin: '22px 0 8px' }}>
+          <button
+            type="button"
+            onClick={goHome}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '9px',
+              padding: '12px 18px',
+              borderRadius: '14px',
+              border: '1px solid rgba(205, 145, 255, 0.65)',
+              background: 'rgba(150, 70, 220, 0.22)',
+              color: '#ffffff',
+              fontSize: '14px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: '0 0 18px rgba(174, 93, 255, 0.22)',
+            }}
+          >
+            <span aria-hidden="true">←</span> ပင်မစာမျက်နှာသို့ ပြန်ရန်
+          </button>
+        </div>
+      )}
+
+      {activeTab !== 'favorites' && (
       <section className="welcome">
         <p className="eyebrow">YOUR JOURNEY STARTS HERE</p>
-
         <h2>
           နေရာသစ်တွေကို
           <br />
           အတူတူ ရှာဖွေကြမယ်။
         </h2>
-
         <p className="welcome-text">
           မြန်မာနိုင်ငံရဲ့ လည်ပတ်စရာနေရာများ၊ ဟိုတယ်များနဲ့
           ဒေသတွင်းဝန်ဆောင်မှုများကို တစ်နေရာတည်းမှာ ရှာဖွေလိုက်ပါ။
         </p>
       </section>
+      )}
 
-      {/* Explore */}
       <section className="explore">
-        {/* Search */}
         <div className="search-box">
           <span>⌕</span>
-
           <input
             type="text"
             placeholder="နေရာ၊ မြို့အမည် ရှာဖွေပါ..."
             value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
+            onChange={(event) => setSearchQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setSearchQuery('')
-              }
+              if (event.key === 'Escape') setSearchQuery('')
             }}
             aria-label="နေရာများ ရှာဖွေရန်"
           />
-
           {searchQuery && (
             <button
               type="button"
@@ -753,11 +675,9 @@ function App() {
           )}
         </div>
 
-        {/* Section Heading */}
         <div className="section-heading">
           <div>
             <p className="eyebrow">EXPLORE BY LOCATION</p>
-
             <h2>
               {selectedPlace
                 ? 'နေရာအသေးစိတ်'
@@ -775,33 +695,31 @@ function App() {
             </h2>
           </div>
 
-          {(level > 0 ||
+          {(activeTab !== 'favorites' && (
+            level > 0 ||
             showCities ||
             selectedCity ||
             selectedCategory ||
-            selectedPlace) && (
+            selectedPlace)) && (
             <button
               type="button"
               className="back-button"
               onClick={goBack}
             >
-              ← နောက်သို့
+              ← ပင်မစာမျက်နှာသို့ ပြန်ရန်
             </button>
           )}
         </div>
 
-        {/* Search Results */}
         {isSearching && !selectedPlace && (
           <div className="category-results">
             <p className="eyebrow">
               SEARCH RESULTS · {searchResults.length} PLACES
             </p>
-
             {renderPlaceList(searchResults)}
           </div>
         )}
 
-        {/* Country / Region */}
         {!isSearching &&
           !selectedPlace &&
           !selectedCategory &&
@@ -818,7 +736,6 @@ function App() {
                 <h3>{current.title}</h3>
                 <p>{current.subtitle}</p>
               </div>
-
               {!showCities && (
                 <button
                   type="button"
@@ -828,14 +745,12 @@ function App() {
                   {level === 0
                     ? 'တိုင်းဒေသကြီး ရွေးမယ်'
                     : 'မြို့များ ကြည့်မယ်'}
-
                   <span>➜</span>
                 </button>
               )}
             </div>
           )}
 
-        {/* City List */}
         {!isSearching &&
           level === 1 &&
           showCities &&
@@ -844,12 +759,8 @@ function App() {
           !selectedPlace &&
           activeTab !== 'favorites' && (
             <div className="cities">
-              <p className="eyebrow">
-                EXPLORE MANDALAY REGION
-              </p>
-
+              <p className="eyebrow">EXPLORE MANDALAY REGION</p>
               <h2>ဘယ်မြို့ကို သွားကြမလဲ?</h2>
-
               <div className="city-grid">
                 {cities.map((city) => (
                   <button
@@ -861,10 +772,7 @@ function App() {
                       backgroundImage: `linear-gradient(0deg, rgba(35, 22, 57, .82), rgba(47, 29, 75, .12)), url("${city.image}")`,
                     }}
                   >
-                    <span className="city-icon">
-                      {city.icon}
-                    </span>
-
+                    <span className="city-icon">{city.icon}</span>
                     <strong>{city.name}</strong>
                     <small>{city.english}</small>
                     <span className="city-arrow">➜</span>
@@ -874,7 +782,6 @@ function App() {
             </div>
           )}
 
-        {/* Selected City */}
         {!isSearching &&
           selectedCity &&
           !selectedCategory &&
@@ -898,9 +805,7 @@ function App() {
                 <p className="eyebrow">
                   DISCOVER {selectedCity.english.toUpperCase()}
                 </p>
-
                 <h2>ဘာတွေ ရှာဖွေချင်ပါသလဲ?</h2>
-
                 <div className="category-grid">
                   {categories.map((category) => (
                     <button
@@ -920,26 +825,23 @@ function App() {
             </div>
           )}
 
-        {/* Category Results */}
         {!isSearching &&
           selectedCategory &&
-          !selectedPlace && (
+          !selectedPlace &&
+          activeTab !== 'favorites' && (
             <div className="category-results">
               <div className="results-heading">
                 <div>
                   <p className="eyebrow">
                     {selectedCity?.english.toUpperCase()}
                   </p>
-
                   <h3>{selectedCategory.name}</h3>
                 </div>
               </div>
-
               {renderPlaceList(categoryPlaces)}
             </div>
           )}
 
-        {/* Favorites */}
         {!isSearching &&
           activeTab === 'favorites' &&
           !selectedPlace &&
@@ -950,7 +852,6 @@ function App() {
             </div>
           )}
 
-        {/* Place Details */}
         {selectedPlace && (
           <div className="detail-page">
             <div
@@ -962,10 +863,7 @@ function App() {
               }}
             >
               {selectedPlace.photo ? (
-                <img
-                  src={selectedPlace.photo}
-                  alt={selectedPlace.name}
-                />
+                <img src={selectedPlace.photo} alt={selectedPlace.name} />
               ) : (
                 <>
                   <span>{selectedPlace.icon}</span>
@@ -980,20 +878,16 @@ function App() {
               <div className="place-title-row">
                 <div>
                   <h2>{selectedPlace.name}</h2>
-
                   {selectedPlace.english && (
                     <p className="detail-english">
                       {selectedPlace.english}
                     </p>
                   )}
                 </div>
-
                 <button
                   type="button"
                   className="favorite-button"
-                  onClick={() =>
-                    toggleFavorite(selectedPlace)
-                  }
+                  onClick={() => toggleFavorite(selectedPlace)}
                   aria-label={
                     isFavorite(selectedPlace)
                       ? 'Favorites မှ ဖယ်ရှားရန်'
@@ -1011,19 +905,15 @@ function App() {
 
               <div className="detail-info">
                 <span>📍</span>
-
                 <div>
                   <strong>တည်နေရာ</strong>
-                  <p>
-                    {selectedPlace.location || 'အချက်အလက် မရှိသေးပါ'}
-                  </p>
+                  <p>{selectedPlace.location || 'အချက်အလက် မရှိသေးပါ'}</p>
                 </div>
               </div>
 
               {selectedPlace.phone && (
                 <div className="detail-info">
                   <span>📞</span>
-
                   <div>
                     <strong>ဆက်သွယ်ရန်</strong>
                     <p>
@@ -1047,7 +937,8 @@ function App() {
                 className="share-button"
                 onClick={() => sharePlace(selectedPlace)}
               >
-                ↗ နေရာအချက်အလက် မျှဝေရန်
+                <span className="share-icon">↗</span>
+                <span>နေရာအချက်အလက် မျှဝေရန်</span>
               </button>
 
               <button
@@ -1062,13 +953,11 @@ function App() {
         )}
       </section>
 
-      {/* Footer */}
       <footer>
         <p>© 2026 Myanmar Discovery</p>
         <p>Explore Myanmar, one place at a time.</p>
       </footer>
 
-      {/* Photo Preview */}
       {selectedPhoto && (
         <div
           className="photo-modal"
@@ -1082,7 +971,6 @@ function App() {
           >
             ×
           </button>
-
           <img
             src={selectedPhoto}
             alt="Expanded place"
