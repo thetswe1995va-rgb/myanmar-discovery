@@ -1599,3 +1599,38 @@ body::before {
 .place-card:hover img {
   transform: scale(1.04);
 }
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border: 1px solid rgba(205, 151, 255, 0.4);
+  border-radius: 30px;
+  background: linear-gradient(
+    135deg,
+    rgba(157, 78, 221, 0.28),
+    rgba(255, 105, 180, 0.2)
+  );
+  color: #f2d7ff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 0 18px rgba(177, 102, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.share-button:hover {
+  background: linear-gradient(
+    135deg,
+    #a855f7,
+    #e879c5
+  );
+  color: white;
+  box-shadow: 0 0 25px rgba(190, 110, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.share-icon {
+  font-size: 20px;
+}
