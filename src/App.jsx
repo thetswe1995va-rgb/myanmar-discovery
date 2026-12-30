@@ -5,6 +5,7 @@ import './App.css'
 const API_URL =
   'https://script.google.com/macros/s/AKfycbwjzjgyYH5pnDndMhaCrOxQfn6Uu_o-jHe8EfqeNS9M7XfdGo6EcE6WrZmjU_avCVl0RQ/exec'
 
+<<<<<<< HEAD
 const PUBLIC_URL =
   'https://thetswe1995va-rgb.github.io/myanmar-discovery/'
 
@@ -50,6 +51,12 @@ const cities = [
       'https://images.unsplash.com/photo-1511497584788-876760111969?w=900',
     aliases: ['မိုးကုတ်မြို့', 'မိုးကုတ်', 'mogok'],
   },
+=======
+const locations = [
+  { title: 'မြန်မာနိုင်ငံ', subtitle: 'Explore Myanmar', icon: '🇲🇲' },
+  { title: 'မန္တလေးတိုင်းဒေသကြီး', subtitle: 'Mandalay Region', icon: '🏞️' },
+  { title: 'ပြင်ဦးလွင် (မေမြို့)', subtitle: 'Pyin Oo Lwin', icon: '🌲' },
+>>>>>>> origin/main
 ]
 
 const categories = [
@@ -61,6 +68,7 @@ const categories = [
   { name: 'အခြားဝန်ဆောင်မှုများ', en: 'Services', icon: '🏪' },
 ]
 
+<<<<<<< HEAD
 function normalizeText(value) {
   return String(value || '').trim().toLowerCase()
 }
@@ -80,6 +88,10 @@ function App() {
   const [level, setLevel] = useState(0)
   const [showCities, setShowCities] = useState(false)
   const [selectedCity, setSelectedCity] = useState(null)
+=======
+function App() {
+  const [level, setLevel] = useState(0)
+>>>>>>> origin/main
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [selectedPlace, setSelectedPlace] = useState(null)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
@@ -88,6 +100,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [databaseError, setDatabaseError] = useState('')
 
+<<<<<<< HEAD
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = JSON.parse(
@@ -122,6 +135,10 @@ function App() {
   }, [favorites])
 
   // Database မှ နေရာများ ရယူခြင်း
+=======
+  const current = locations[level]
+
+>>>>>>> origin/main
   useEffect(() => {
     let cancelled = false
 
@@ -142,6 +159,7 @@ function App() {
         const data = await response.json()
 
         if (!data.success) {
+<<<<<<< HEAD
           throw new Error(
             data.message || 'Database မှ အချက်အလက် မရရှိပါ။'
           )
@@ -151,15 +169,26 @@ function App() {
           setPlaces(
             Array.isArray(data.places) ? data.places : []
           )
+=======
+          throw new Error(data.message || 'Database မှ အချက်အလက် မရရှိပါ။')
+        }
+
+        if (!cancelled) {
+          setPlaces(Array.isArray(data.places) ? data.places : [])
+>>>>>>> origin/main
         }
       } catch (error) {
         console.error('Database error:', error)
 
         if (!cancelled) {
+<<<<<<< HEAD
           setDatabaseError(
             error.message ||
               'အချက်အလက် ရယူရာတွင် ပြဿနာရှိနေပါသည်။'
           )
+=======
+          setDatabaseError(error.message || 'အချက်အလက် ရယူရာတွင် ပြဿနာရှိနေပါသည်။')
+>>>>>>> origin/main
         }
       } finally {
         if (!cancelled) {
@@ -175,6 +204,7 @@ function App() {
     }
   }, [])
 
+<<<<<<< HEAD
   // Database အချက်အလက်များကို သန့်စင်ခြင်း
   const normalizedPlaces = places
     .filter(
@@ -345,6 +375,36 @@ function App() {
   }
 
   // နောက်သို့ ပြန်သွားခြင်း
+=======
+  // Database မှရလာသော အချက်အလက်များကို UI အတွက် ပြင်ဆင်ခြင်း
+  const normalizedPlaces = places.map((place) => {
+    const category = categories.find(
+      (item) => item.en === place.category
+    )
+
+    return {
+      ...place,
+      name: place.name || 'အမည်မရှိသေးပါ',
+      english: place.english || '',
+      description: place.description || 'အသေးစိတ်အချက်အလက် မရှိသေးပါ။',
+      icon: place.icon || category?.icon || '📍',
+      location: place.location || 'ပြင်ဦးလွင်မြို့',
+      photo: place.photo || '',
+      about: place.about || place.description || 'အကြောင်းအရာ မရှိသေးပါ။',
+    }
+  })
+
+  const categoryPlaces = selectedCategory
+    ? normalizedPlaces.filter(
+        (place) => place.category === selectedCategory.en
+      )
+    : []
+
+  function openPlace(place) {
+    setSelectedPlace(place)
+  }
+
+>>>>>>> origin/main
   function goBack() {
     if (selectedPhoto) {
       setSelectedPhoto(null)
@@ -361,6 +421,7 @@ function App() {
       return
     }
 
+<<<<<<< HEAD
     if (selectedCity) {
       setSelectedCity(null)
       return
@@ -371,12 +432,15 @@ function App() {
       return
     }
 
+=======
+>>>>>>> origin/main
     if (level > 0) {
       setLevel(level - 1)
     }
   }
 
   function openNextLocation() {
+<<<<<<< HEAD
     if (level === 0) {
       setLevel(1)
       setShowCities(false)
@@ -394,11 +458,17 @@ function App() {
     setSelectedPlace(null)
     setSearchQuery('')
     setActiveTab('categories')
+=======
+    setLevel((previous) => Math.min(previous + 1, 2))
+    setSelectedCategory(null)
+    setSelectedPlace(null)
+>>>>>>> origin/main
   }
 
   function selectCategory(category) {
     setSelectedCategory(category)
     setSelectedPlace(null)
+<<<<<<< HEAD
     setSearchQuery('')
     setActiveTab('categories')
   }
@@ -503,11 +573,14 @@ function App() {
         alert('Share လုပ်ရာတွင် အမှားရှိနေပါသည်။')
       }
     }
+=======
+>>>>>>> origin/main
   }
 
   function handleCardKeyDown(event, place) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
+<<<<<<< HEAD
       setSelectedPlace(place)
     }
   }
@@ -678,12 +751,24 @@ function App() {
         >
           <span className="brand-icon">✦</span>
 
+=======
+      openPlace(place)
+    }
+  }
+
+  return (
+    <main className="app">
+      <header className="header">
+        <div className="brand">
+          <span className="brand-icon">✦</span>
+>>>>>>> origin/main
           <div>
             <h1>Myanmar Discovery</h1>
             <p>Discover places. Explore more.</p>
           </div>
         </div>
 
+<<<<<<< HEAD
         <div className="header-actions">
           <button
             type="button"
@@ -704,6 +789,11 @@ function App() {
       </header>
 
       {/* Welcome */}
+=======
+        <span className="language">မြန်မာ | EN</span>
+      </header>
+
+>>>>>>> origin/main
       <section className="welcome">
         <p className="eyebrow">YOUR JOURNEY STARTS HERE</p>
 
@@ -719,6 +809,7 @@ function App() {
         </p>
       </section>
 
+<<<<<<< HEAD
       {/* Explore */}
       <section className="explore">
         {/* Search */}
@@ -785,11 +876,23 @@ function App() {
               className="back-button"
               onClick={goBack}
             >
+=======
+      <section className="explore">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">EXPLORE BY LOCATION</p>
+            <h2>ဘယ်နေရာကို ရှာဖွေမလဲ?</h2>
+          </div>
+
+          {(level > 0 || selectedCategory || selectedPlace) && (
+            <button className="back-button" onClick={goBack}>
+>>>>>>> origin/main
               ← နောက်သို့
             </button>
           )}
         </div>
 
+<<<<<<< HEAD
         {/* Search Results */}
         {isSearching && !selectedPlace && (
           <div className="category-results">
@@ -951,6 +1054,156 @@ function App() {
           )}
 
         {/* Place Details */}
+=======
+        {!selectedPlace && (
+          <div className="location-card">
+            <div className="location-icon">{current.icon}</div>
+
+            <div className="location-info">
+              <span>STEP {level + 1} OF 3</span>
+              <h3>{current.title}</h3>
+              <p>{current.subtitle}</p>
+            </div>
+
+            {level < 2 && (
+              <button className="next-button" onClick={openNextLocation}>
+                ရွေးချယ်မယ် →
+              </button>
+            )}
+          </div>
+        )}
+
+        {level === 2 && !selectedPlace && (
+          <div className="categories">
+            <p className="eyebrow">DISCOVER PYIN OO LWIN</p>
+            <h2>ဘာတွေ ရှာဖွေချင်ပါသလဲ?</h2>
+
+            <div className="category-grid">
+              {categories.map((category) => (
+                <button
+                  className={`category-card ${
+                    selectedCategory?.en === category.en ? 'active' : ''
+                  }`}
+                  key={category.en}
+                  onClick={() => selectCategory(category)}
+                >
+                  <span>{category.icon}</span>
+                  <strong>{category.name}</strong>
+                  <small>{category.en}</small>
+                </button>
+              ))}
+            </div>
+
+            {selectedCategory && (
+              <div className="category-results">
+                <div className="results-heading">
+                  <div>
+                    <p className="eyebrow">PYIN OO LWIN</p>
+                    <h3>{selectedCategory.name}</h3>
+                  </div>
+
+                  <button
+                    className="back-button"
+                    onClick={() => setSelectedCategory(null)}
+                  >
+                    ← အမျိုးအစားများ
+                  </button>
+                </div>
+
+                {loading ? (
+                  <div className="empty-state">
+                    <span>⏳</span>
+                    <h3>အချက်အလက်များ ရယူနေပါသည်...</h3>
+                    <p>ခဏစောင့်ပေးပါ။</p>
+                  </div>
+                ) : databaseError ? (
+                  <div className="empty-state error-state">
+                    <span>⚠️</span>
+                    <h3>Database ချိတ်ဆက်မှု အမှား</h3>
+                    <p>{databaseError}</p>
+                    <button
+                      className="place-button"
+                      onClick={() => window.location.reload()}
+                    >
+                      ပြန်လည်ကြိုးစားမယ်
+                    </button>
+                  </div>
+                ) : categoryPlaces.length > 0 ? (
+                  <div className="place-grid">
+                    {categoryPlaces.map((place, index) => (
+                      <article
+                        className="place-card"
+                        key={place.id || index}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openPlace(place)}
+                        onKeyDown={(event) => handleCardKeyDown(event, place)}
+                        aria-label={`${place.name} အသေးစိတ်ကြည့်ရန်`}
+                      >
+                        <div
+                          className="place-cover"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            if (place.photo) setSelectedPhoto(place.photo)
+                          }}
+                          style={{
+                            cursor: place.photo ? 'zoom-in' : 'pointer',
+                          }}
+                        >
+                          {place.photo ? (
+                            <img
+                              src={place.photo}
+                              alt={place.name}
+                              onError={(event) => {
+                                event.currentTarget.style.display = 'none'
+                              }}
+                            />
+                          ) : (
+                            <>
+                              <span>{place.icon}</span>
+                              <small>PHOTO COMING SOON</small>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="place-content">
+                          <h3>{place.name}</h3>
+
+                          {place.english && (
+                            <p className="place-english">{place.english}</p>
+                          )}
+
+                          <p>{place.description}</p>
+
+                          <button
+                            className="place-button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              openPlace(place)
+                            }}
+                          >
+                            အသေးစိတ်ကြည့်ရန် →
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <span>{selectedCategory.icon}</span>
+                    <h3>စာရင်းမရှိသေးပါ</h3>
+                    <p>
+                      ဒီအမျိုးအစားအတွက် အချက်အလက်များကို
+                      မကြာမီ ထည့်သွင်းပေးပါမည်။
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+>>>>>>> origin/main
         {selectedPlace && (
           <div className="detail-page">
             <div
@@ -960,12 +1213,21 @@ function App() {
                   setSelectedPhoto(selectedPlace.photo)
                 }
               }}
+<<<<<<< HEAD
             >
               {selectedPlace.photo ? (
                 <img
                   src={selectedPlace.photo}
                   alt={selectedPlace.name}
                 />
+=======
+              style={{
+                cursor: selectedPlace.photo ? 'zoom-in' : 'default',
+              }}
+            >
+              {selectedPlace.photo ? (
+                <img src={selectedPlace.photo} alt={selectedPlace.name} />
+>>>>>>> origin/main
               ) : (
                 <>
                   <span>{selectedPlace.icon}</span>
@@ -976,6 +1238,7 @@ function App() {
 
             <div className="detail-content">
               <p className="eyebrow">PLACE DETAILS</p>
+<<<<<<< HEAD
 
               <div className="place-title-row">
                 <div>
@@ -1037,12 +1300,29 @@ function App() {
                 </div>
               )}
 
+=======
+              <h2>{selectedPlace.name}</h2>
+
+              {selectedPlace.english && (
+                <p className="detail-english">{selectedPlace.english}</p>
+              )}
+
+              <div className="detail-info">
+                <span>📍</span>
+                <div>
+                  <strong>တည်နေရာ</strong>
+                  <p>{selectedPlace.location}</p>
+                </div>
+              </div>
+
+>>>>>>> origin/main
               <div className="detail-about">
                 <h3>အကြောင်းအရာ</h3>
                 <p>{selectedPlace.about}</p>
               </div>
 
               <button
+<<<<<<< HEAD
                 type="button"
                 className="share-button"
                 onClick={() => sharePlace(selectedPlace)}
@@ -1052,6 +1332,8 @@ function App() {
 
               <button
                 type="button"
+=======
+>>>>>>> origin/main
                 className="detail-back-button"
                 onClick={() => setSelectedPlace(null)}
               >
@@ -1062,20 +1344,29 @@ function App() {
         )}
       </section>
 
+<<<<<<< HEAD
       {/* Footer */}
+=======
+>>>>>>> origin/main
       <footer>
         <p>© 2026 Myanmar Discovery</p>
         <p>Explore Myanmar, one place at a time.</p>
       </footer>
 
+<<<<<<< HEAD
       {/* Photo Preview */}
+=======
+>>>>>>> origin/main
       {selectedPhoto && (
         <div
           className="photo-modal"
           onClick={() => setSelectedPhoto(null)}
         >
           <button
+<<<<<<< HEAD
             type="button"
+=======
+>>>>>>> origin/main
             className="photo-close"
             onClick={() => setSelectedPhoto(null)}
             aria-label="Close photo"
@@ -1094,4 +1385,8 @@ function App() {
   )
 }
 
+<<<<<<< HEAD
 export default App
+=======
+export default App
+>>>>>>> origin/main
